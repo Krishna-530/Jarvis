@@ -1,0 +1,130 @@
+# ==============================================================================
+# Unified Project .gitignore
+# Automatically generated for Python, FastAPI, Next.js, Node.js, and AI/ML stack
+# ==============================================================================
+
+# ── Environment & Secrets ──────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+secrets/
+
+# ── Python / FastAPI ───────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ── Node.js / Next.js ──────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+coverage/
+.next/
+out/
+build/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# ── AI / ML Models & Caches ────────────────────────────────────────────────────
+# Whisper / Torch / HuggingFace
+.cache/
+huggingface/
+checkpoints/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.ckpt
+*.bin
+*.faiss
+models/
+datasets/
+
+# ── Virtual Environments ───────────────────────────────────────────────────────
+.venv/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ── Databases & Temp Files ─────────────────────────────────────────────────────
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+memory.db
+temp/
+tmp/
+*.tmp
+
+# ── Logs & Output ──────────────────────────────────────────────────────────────
+*.log
+logs/
+output.txt
+
+# ── Generated Media / Audio ────────────────────────────────────────────────────
+*.wav
+*.mp3
+*.ogg
+*.flac
+temp_vad_*.wav
+
+# ── Compiled Binaries & Build Artifacts ────────────────────────────────────────
+*.exe
+*.dll
+*.so
+*.dylib
+*.spec
+
+# ── IDE / Editor ───────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.spyderproject
+.ropeproject
+
+# ── OS Junk Files ──────────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+ehthumbs_vista.db
+[Tt]humbs.db
+Desktop.ini

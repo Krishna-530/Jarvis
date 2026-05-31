@@ -1,0 +1,178 @@
+"""
+memory_service.py — All Supabase database operations for Jarvis.
+Handles loading chat history, saving messages, and fetching summaries.
+"""
+
+import logging
+from typing import Any
+    
+# pyrefly: ignore [missing-import]
+from supabase import AsyncClient, acreate_client
+
+from app.config import settings
+
+logger = logging.getLogger(__name__)
+
+# ── Supabase async client singleton ───────────────────────────────────────────
+_supabase_client: AsyncClient | None = None
+
+
+async def get_supabase() -> AsyncClient:
+    """
+    Returns a cached async Supabase client, creating it on first call.
+    Using a module-level singleton avoids reconnecting on every request.
+    """
+    global _supabase_client
+    if _supabase_client is None:
+        _supabase_client = await acreate_client(
+            settings.supabase_url,
+            settings.supabase_key,
+        )
+        logger.info("Supabase async client initialised.")
+    return _supabase_client
+
+
+# ── Messages ──────────────────────────────────────────────────────────────────
+
+async def load_history(user_id: str) -> list[dict[str, Any]]:
+    """
+    Loads all messages for a user ordered by creation time (oldest first).
+    Returns a list of {"role": ..., "content": ...} dicts ready for the LLM.
+
+    Args:
+        user_id: The identifier for the current user.
+
+    Returns:
+        List of message dicts; empty list if no history exists.
+    """
+    try:
+        client = await get_supabase()
+        response = (
+            await client.table("messages")
+            .select("role, content, created_at")
+            .eq("user_id", user_id)
+            .order("created_at", desc=False)
+            .execute()
+        )
+        messages: list[dict[str, Any]] = response.data or []
+        logger.debug("Loaded %d messages for user '%s'.", len(messages), user_id)
+        return messages
+
+    except Exception as exc:
+        logger.exception("Failed to load history for user '%s': %s", user_id, exc)
+        return []  # Graceful degradation — Jarvis replies without history
+
+
+async def save_message(user_id: str, role: str, content: str) -> None:
+    """
+    Persists a single message (user or assistant) to the messages table.
+
+    Args:
+        user_id: The identifier for the current user.
+        role:    Either "user" or "assistant".
+        content: The message text to store.
+    """
+    try:
+        client = await get_supabase()
+        await client.table("messages").insert(
+            {
+                "user_id": user_id,
+                "role": role,
+                "content": content,
+            }
+        ).execute()
+        logger.debug("Saved '%s' message for user '%s'.", role, user_id)
+
+    except Exception as exc:
+        logger.exception(
+            "Failed to save %s message for user '%s': %s", role, user_id, exc
+        )
+        # Non-fatal — reply is already returned to the user; log and continue
+
+
+async def get_message_count(user_id: str) -> int:
+    """
+    Returns the total number of messages stored for a given user.
+    Used by the summarizer to decide when to trigger a new summary.
+
+    Args:
+        user_id: The identifier for the current user.
+
+    Returns:
+        Integer count of messages; 0 on error.
+    """
+    try:
+        client = await get_supabase()
+        response = (
+            await client.table("messages")
+            .select("id", count="exact")
+            .eq("user_id", user_id)
+            .execute()
+        )
+        count: int = response.count or 0
+        logger.debug("Message count for user '%s': %d", user_id, count)
+        return count
+
+    except Exception as exc:
+        logger.exception("Failed to get message count for '%s': %s", user_id, exc)
+        return 0
+
+
+# ── Summaries ─────────────────────────────────────────────────────────────────
+
+async def load_latest_summary(user_id: str) -> str | None:
+    """
+    Fetches the most recent conversation summary for a user, if one exists.
+    Injected into the system prompt so Jarvis retains compressed context.
+
+    Args:
+        user_id: The identifier for the current user.
+
+    Returns:
+        Summary text string, or None if no summary exists yet.
+    """
+    try:
+        client = await get_supabase()
+        response = (
+            await client.table("summaries")
+            .select("summary")
+            .eq("user_id", user_id)
+            .order("created_at", desc=True)
+            .limit(1)
+            .execute()
+        )
+        rows: list[dict[str, Any]] = response.data or []
+        if rows:
+            logger.debug("Loaded summary for user '%s'.", user_id)
+            return rows[0]["summary"]
+        return None
+
+    except Exception as exc:
+        logger.exception("Failed to load summary for user '%s': %s", user_id, exc)
+        return None
+
+
+async def save_summary(user_id: str, summary: str, message_count: int) -> None:
+    """
+    Stores a new conversation summary generated by the summarizer service.
+
+    Args:
+        user_id:       The identifier for the current user.
+        summary:       The compressed summary text.
+        message_count: How many messages were summarised (for auditing).
+    """
+    try:
+        client = await get_supabase()
+        await client.table("summaries").insert(
+            {
+                "user_id": user_id,
+                "summary": summary,
+                "message_count": message_count,
+            }
+        ).execute()
+        logger.info(
+            "Summary saved for user '%s' (%d messages).", user_id, message_count
+        )
+
+    except Exception as exc:
+        logger.exception("Failed to save summary for user '%s': %s", user_id, exc)

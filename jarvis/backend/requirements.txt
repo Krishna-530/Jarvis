@@ -1,0 +1,43 @@
+# ── Web Framework ──────────────────────────────────────────────────────────────
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+python-socketio==5.11.2
+# ── LLM / LangChain ───────────────────────────────────────────────────────────
+langchain==0.3.30
+langchain-groq==0.3.8
+langchain-core==0.3.86
+langchain-community==0.3.31
+
+# ── LangGraph (Phase 2 — agent orchestration) ─────────────────────────────────
+langgraph==0.6.11
+
+# ── Real-Time Tool APIs (Phase 2) ─────────────────────────────────────────────
+tavily-python==0.5.0          # Tavily web search SDK
+
+# ── Supabase ───────────────────────────────────────────────────────────────────
+supabase==2.10.0
+
+# ── Config / Env ───────────────────────────────────────────────────────────────
+python-dotenv==1.0.1
+pydantic==2.10.4
+pydantic-settings>=2.10.1
+
+# ── Async HTTP (tool API calls + supabase) ────────────────────────────────────
+httpx>=0.26,<0.28.0
+
+# ── Voice Activation & Pipeline ───────────────────────────────────────────────
+SpeechRecognition==3.10.4
+sounddevice
+numpy
+scipy
+openai-whisper
+edge-tts
+pygame
+sentence-transformers
+PyAudio
+imageio-ffmpeg
+
+# ── Semantic Wake-Word & Persistent Listening (Phase 3) ───────────────────────
+faiss-cpu>=1.7.4              # Vector similarity search for wake-phrase index
+webrtcvad-wheels>=2.0.10      # WebRTC Voice Activity Detection (pre-built wheels)
+
